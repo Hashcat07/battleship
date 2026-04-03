@@ -2,97 +2,105 @@ import { Player } from "./player";
 
 export class GameController {
   constructor() {
-    this.botPlayer = new Player(true);
-    this.realPlayer = new Player();
-    this.currentPlayer = this.realPlayer;
-    this.placeShips();
-    this.botPlace();
+    this.reset();
   }
-  createPlayer(isBot = false) {
-    return new Player(isBot);
-  }
-  placeShips(type, axis, xcoords, ycoords) {
-    if (this.realPlayer.gameBoard.place(type, axis, xcoords, ycoords))
-      return true;
-    return false;
-  }
-  attachEventListener() {
-    const cells = Array.from(document.querySelectorAll(".botBoard .cell"));
-    cells.forEach((cell) => {
-      cell.addEventListener("click", () => {
-        let xCoords = cell.dataset.row;
-        let yCoords = cell.dataset.column;
-        let result = this.sendAttack(
-          this.currentPlayer === this.realPlayer
-            ? this.botPlayer
-            : this.realPlayer,
-          xCoords,
-          yCoords,
-        );
-        this.changeAttribute(cell, result);
-      });
-    });
-  }
-  sendAttack(player, xCoords, yCoords) {
-    let result = player.gameBoard.receiveAttack(xCoords, yCoords);
-    this.checkWin(player);
-    this.alternatePlayer();
-    return result;
-  }
-  alternatePlayer() {
-    this.currentPlayer =
-      this.currentPlayer === this.realPlayer ? this.botPlayer : this.realPlayer;
-    if (this.currentPlayer === this.botPlayer) {
-      this.botAttack();
-    }
-  }
-  botAttack() {
-    const [x, y] = this.botPlayer.makeMove();
-    let result = this.sendAttack(this.realPlayer, x, y);
-    let cell = document.querySelector(`[data-row="${x}"][data-column="${y}"]`);
-    this.changeAttribute(cell, result);
-  }
-  changeAttribute(cell, result) {
-    if (result === "Hit") {
-      cell.classList.add("hit");
-      cell.classList.remove("ship");
-    } else if (result === "Miss") {
-      cell.classList.add("miss");
-    } else if (result === "already attacked") {
-      cell.classList.add("red");
-      setTimeout(() => {
-        cell.classList.add("miss");
-        cell.classList.remove("red");
-      }, 500);
-    }
-  }
-  botPlace() {
-    const ships = [["ca"], ["b"], ["cr"], ["s"], ["d"]];
 
-    ships.forEach(([type]) => {
+  reset() {
+    this.realPlayer = new Player(false);
+    this.botPlayer = new Player(true);
+    this.currentPlayer = this.realPlayer;
+    this.isGameOver = false;
+    this.winner = null;
+    this.botPlaceShips();
+  }
+
+  botPlaceShips() {
+    const shipsToPlace = ["ca", "b", "cr", "s", "d"];
+    for (const type of shipsToPlace) {
       let placed = false;
       while (!placed) {
-        const axis = Math.random() < 0.5 ? "x" : "y";
-        const x = Math.floor(Math.random() * 10);
-        const y = Math.floor(Math.random() * 10);
-        placed = this.botPlayer.gameBoard.place(type, axis, x, y, true);
+        const isHorizontal = Math.random() < 0.5;
+        const row = Math.floor(Math.random() * 10);
+        const col = Math.floor(Math.random() * 10);
+        placed = this.botPlayer.gameBoard.place(type, isHorizontal, row, col);
       }
-    });
-  }
-  checkWin(opponent) {
-    if (opponent.gameBoard.allSunk()) {
-      alert(
-        `${this.currentPlayer === this.realPlayer ? "Player" : "Bot"} wins!`,
-      );
-      document.querySelectorAll(".cell").forEach((cell) => {
-        cell.style.pointerEvents = "none";
-      });
-      return true;
     }
-    return false;
   }
-  reset() {
-    this.realPlayer = new Player();
-    this.botPlayer = new Player(true);
+
+  randomizePlayerShips() {
+    // Reset player board to start fresh
+    this.realPlayer = new Player(false);
+    this.currentPlayer = this.realPlayer;
+    const shipsToPlace = ["ca", "b", "cr", "s", "d"];
+    for (const type of shipsToPlace) {
+      let placed = false;
+      while (!placed) {
+        const isHorizontal = Math.random() < 0.5;
+        const row = Math.floor(Math.random() * 10);
+        const col = Math.floor(Math.random() * 10);
+        placed = this.realPlayer.gameBoard.place(type, isHorizontal, row, col);
+      }
+    }
+    return true;
+  }
+
+
+  placePlayerShip(type, isHorizontal, row, col) {
+    return this.realPlayer.gameBoard.place(type, isHorizontal, row, col);
+  }
+
+  playTurn(row, col) {
+    if (this.isGameOver || this.currentPlayer !== this.realPlayer) return null;
+
+    // Player attacks Bot
+    const result = this.botPlayer.gameBoard.receiveAttack(row, col);
+    if (result === "Already Attacked" || result === "Out of Bounds") {
+      return null; // Invalid move, player tries again
+    }
+
+    if (this.botPlayer.gameBoard.allSunk()) {
+      this.isGameOver = true;
+      this.winner = "Player";
+      return { winner: this.winner };
+    }
+
+    // Switch turn
+    this.currentPlayer = this.botPlayer;
+    const botResult = this.botTurn();
+    
+    return {
+      playerAttack: { row, col, result },
+      botAttack: botResult,
+      winner: this.winner
+    };
+  }
+
+  botTurn() {
+    if (this.isGameOver) return null;
+
+    const move = this.botPlayer.makeMove();
+    if (!move) return null; // No moves left
+
+    const [row, col] = move;
+    const result = this.realPlayer.gameBoard.receiveAttack(row, col);
+
+    if (this.realPlayer.gameBoard.allSunk()) {
+      this.isGameOver = true;
+      this.winner = "Bot";
+    }
+
+    this.currentPlayer = this.realPlayer;
+
+    return { row, col, result };
+  }
+
+  getBoardState(isBot) {
+    const player = isBot ? this.botPlayer : this.realPlayer;
+    return {
+      board: player.gameBoard.board,
+      missedShots: player.gameBoard.missedShots,
+      hitShots: player.gameBoard.hitShots,
+      shipsCount: player.gameBoard.ships.length,
+    };
   }
 }

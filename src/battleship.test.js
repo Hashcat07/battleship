@@ -15,54 +15,58 @@ describe("ship test", () => {
     ship.hit();
     ship.hit();
     ship.hit();
-    ship.hit();
     expect(ship.isSunk()).toBe(true);
   });
 });
 
 describe("Gameboard Place test", () => {
   let gameBoard;
-  beforeAll(() => {
-    gameBoard = new GameBoard("test");
+  beforeEach(() => {
+    gameBoard = new GameBoard();
   });
   test("place ships", () => {
-    expect(gameBoard.place("ca", "x", 2, 0)).toBeTruthy();
+    expect(gameBoard.place("ca", true, 0, 0)).toBeTruthy();
   });
-  test("place ships(false)", () => {
-    expect(gameBoard.place("ca", "y", 2, 4)).toBeFalsy();
+  test("place ships(false - out of bounds)", () => {
+    expect(gameBoard.place("ca", false, 8, 0)).toBeFalsy(); // length 5 + row 8 = 13 > 10
+  });
+  test("place ships(false - overlap)", () => {
+    gameBoard.place("ca", true, 0, 0); // 0,0 to 0,4
+    expect(gameBoard.place("s", false, 0, 2)).toBeFalsy(); // intersects at 0,2
   });
 });
 
-describe("Gameboad Recieve Hit test", () => {
+describe("Gameboard Receive Hit test", () => {
   let gameBoard;
-  beforeAll(() => {
-    gameBoard = new GameBoard("test");
-    gameBoard.place("ca", "x", 2, 0);
+  beforeEach(() => {
+    gameBoard = new GameBoard();
+    gameBoard.place("ca", true, 2, 0); // uses row 2, cols 0..4
   });
-  test("Attck ships", () => {
+  test("Attack ships", () => {
     expect(gameBoard.receiveAttack(2, 0)).toBe("Hit");
   });
-  test("Attack ships (false)", () => {
+  test("Attack ships (miss)", () => {
     expect(gameBoard.receiveAttack(3, 0)).toBe("Miss");
   });
   test("Attack Ships (outOfBound)", () => {
-    expect(gameBoard.receiveAttack(11, 0)).toBe("Out of Board");
-    expect(gameBoard.receiveAttack(0, 11)).toBe("Out of Board");
+    expect(gameBoard.receiveAttack(11, 0)).toBe("Out of Bounds");
+    expect(gameBoard.receiveAttack(0, 11)).toBe("Out of Bounds");
   });
   test("Attack already attacked target", () => {
     gameBoard.receiveAttack(2, 0);
-    expect(gameBoard.receiveAttack(2, 0)).toBe("already attacked");
+    expect(gameBoard.receiveAttack(2, 0)).toBe("Already Attacked");
   });
 });
 
 describe("All ships sunk", () => {
   let gameBoard;
   beforeAll(() => {
-    gameBoard = new GameBoard("test");
-    gameBoard.place("d", "x", 2, 0);
+    gameBoard = new GameBoard();
+    gameBoard.place("d", true, 2, 0); // length 2
   });
   test("Ships sunk test", () => {
     gameBoard.receiveAttack(2, 0);
+    expect(gameBoard.allSunk()).toBe(false);
     gameBoard.receiveAttack(2, 1);
     expect(gameBoard.allSunk()).toBe(true);
   });
@@ -75,12 +79,11 @@ describe("Player test", () => {
     botPlayer = new Player(true);
     realPlayer = new Player(false);
   });
-  test("Calls gameBoard botPlayer", () => {
-    expect(botPlayer.gameBoard).toBeDefined();
-    expect(botPlayer.gameBoard).toBeInstanceOf(GameBoard);
+  test("Bot player has available moves", () => {
+    expect(botPlayer.availableMoves.length).toBe(100);
   });
-  test("calls gameBoard realPlayer", () => {
-    expect(realPlayer.gameBoard).toBeDefined();
-    expect(realPlayer.gameBoard).toBeInstanceOf(GameBoard);
+  test("makeMove removes a move", () => {
+    botPlayer.makeMove();
+    expect(botPlayer.availableMoves.length).toBe(99);
   });
 });

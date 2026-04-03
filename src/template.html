@@ -4,87 +4,92 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Battleship</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   </head>
   <body>
-    <dialog id="userFormDialog" class="ship-dialog">
+    <dialog id="userFormDialog" class="ship-dialog card">
+      <div class="dialog-header">
+        <h2>Manual Override</h2>
+        <button class="closeDialog" aria-label="Close">&times;</button>
+      </div>
       <form method="dialog" id="userForm">
-        <label for="type"
-          >Ship Type:
+        <div class="form-group">
+          <label for="typeSelect">Class</label>
           <select name="type" id="typeSelect" required>
-            <option value="" disabled selected hidden>Select Ship Type</option>
-            <option value="ca">Carrier (5)</option>
-            <option value="b">Battleship (4)</option>
-            <option value="cr">Cruiser (3)</option>
-            <option value="s">Submarine (3)</option>
-            <option value="d">Destroyer (2)</option>
-          </select> </label
-        ><br />
-        <label for="axis"
-          >Axis:
-          <fieldset>
-            <div>
-              <label for="xAxis"
-                ><input
-                  type="radio"
-                  name="axis"
-                  id="xAxis"
-                  value="x"
-                  checked
-                />X
-              </label>
-            </div>
-            <div>
-              <label for="yAxis"
-                ><input type="radio" name="axis" id="yAxis" value="y" />Y</label
-              >
-            </div>
-          </fieldset>
-        </label>
-        <label for="xcoords"
-          >X-Coordinates
-          <input
-            type="number"
-            name="xcoords"
-            id="xcoords"
-            min="0"
-            max="9"
-            required
-          /> </label
-        ><br />
-        <label for="ycoords"
-          >Y-Coordinates
-          <input
-            type="number"
-            name="ycoords"
-            id="ycoords"
-            min="0"
-            max="9"
-            required
-          />
-        </label>
-        <button type="submit" class="submit">Submit</button>
+            <option value="" disabled selected hidden>Select Hull</option>
+            <option value="ca">Carrier [5]</option>
+            <option value="b">Battleship [4]</option>
+            <option value="cr">Cruiser [3]</option>
+            <option value="s">Submarine [3]</option>
+            <option value="d">Destroyer [2]</option>
+          </select>
+        </div>
+        
+        <div class="form-group">
+          <label>Axis</label>
+          <div class="radio-group">
+            <label class="radio-label">
+              <input type="radio" name="axis" value="x" checked />
+              <span class="custom-radio"></span> X [Horizontal]
+            </label>
+            <label class="radio-label">
+              <input type="radio" name="axis" value="y" />
+              <span class="custom-radio"></span> Y [Vertical]
+            </label>
+          </div>
+        </div>
+        
+        <div class="coords-group">
+          <div class="form-group">
+            <label for="ycoords">Col [X]</label>
+            <input type="number" name="ycoords" id="ycoords" min="0" max="9" placeholder="0-9" required />
+          </div>
+          <div class="form-group">
+            <label for="xcoords">Row [Y]</label>
+            <input type="number" name="xcoords" id="xcoords" min="0" max="9" placeholder="0-9" required />
+          </div>
+        </div>
+        
+        <button type="submit" class="submit btn-primary">Confirm</button>
       </form>
-      <button class="closeDialog">X</button>
     </dialog>
-    <div class="container">
-      <div class="header">
-        <div class="title"><h1>Battleship</h1></div>
+
+    <div class="container main-layout">
+      <header class="header card">
+        <div class="title">
+          <h1>BATTLESHIP</h1>
+        </div>
+        
+        <div class="system-message">
+          <span class="pulse-indicator"></span>
+          <p class="messageDisplay">System Online. Awaiting Orders.</p>
+        </div>
+        
         <div class="buttons">
-          <button class="action placeShip">Place Ships</button>
-          <button class="action play">Play</button>
-          <div class="action reset">Reset</div>
+          <button class="action placeShip btn-outline">Manual Deploy</button>
+          <button class="action randomPlace btn-outline">Auto Deploy</button>
+          <button class="action play btn-primary" disabled>Engage</button>
+          <button class="action reset btn-ghost">Reset</button>
         </div>
-      </div>
-      <div class="gameDiv">
-        <div class="gameBoard" id="player">
-          <div class="name"><h1>Player Board</h1></div>
-          <div class="playerBoard"></div>
-        </div>
-        <div class="gameboard" id="bot">
-          <div class="name"><h1>Bot Board</h1></div>
-          <div class="botBoard"></div>
-        </div>
-      </div>
+      </header>
+
+      <main class="gameDiv">
+        <section class="gameboard-container card">
+          <div class="header-name">
+            <div class="status-dot green"></div>
+            <h2>Friendly Sector</h2>
+          </div>
+          <div class="playerBoard board-grid"></div>
+        </section>
+
+        <section class="gameboard-container card">
+          <div class="header-name">
+            <div class="status-dot red"></div>
+            <h2>Hostile Sector</h2>
+          </div>
+          <div class="botBoard board-grid"></div>
+        </section>
+      </main>
     </div>
   </body>
 </html>
